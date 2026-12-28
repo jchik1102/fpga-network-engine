@@ -1,3 +1,4 @@
+"""Python model of packet classification."""
 from dataclasses import dataclass
 from enum import IntEnum
 

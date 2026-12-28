@@ -1,3 +1,4 @@
+// Turns DMA requests into PCIe reads and writes and matches the replies.
 module pcie_requester #(parameter integer TIMEOUT=65536)(
  input logic clk,rst,
  input logic [15:0] cfg_requester_id,input logic cfg_bus_master_enable,cfg_rcb128,
@@ -95,9 +96,6 @@ module pcie_requester #(parameter integer TIMEOUT=65536)(
    endcase
  end
  typedef enum logic [2:0] {P_H0,P_H1,P_H2,P_DATA,P_DROP} parse_state_t;
- // parse_state selects the write of the 1,024-bit read-data register, so each state bit
- // drives over a thousand loads. Vivado replicates the register to keep that fan-out,
- // and the routing it costs, down; Quartus ignores the attribute.
  (* max_fanout = 64 *) parse_state_t parse_state;
  logic [2:0] fmt;logic [4:0] tlp_type;logic [2:0] tc,cpl_status;logic [2:0] attr;logic ep;logic [9:0] length_dw;logic [11:0] byte_count;
  logic [1:0] tag;logic [5:0] data_beat;logic [4:0] write_index;logic accept_data,poisoned_tag,final_cpl;
@@ -166,11 +164,7 @@ module pcie_requester #(parameter integer TIMEOUT=65536)(
      endcase
      if(read_state==R_SEND || read_state==R_WAIT) begin
        timer<=timer+1'b1;
-       // Never abandon an MRd part-way through: wait while a TLP is in progress
-       // or its first beat is being accepted. The timer keeps counting, so the
-       // timeout fires as soon as the current TLP has been sent.
        if(timer>=TIMEOUT-1 && pending!=0 && !(read_state==R_SEND && (read_beat!=0 || r_ready))) begin
-         // unfinished tags can still get completions, so quarantine instead of reuse
          quarantined<=quarantined|pending;active<=active&~pending;pending<=0;timed_out<=1;timeout_pulse<=1;read_state<=R_DONE;
        end
      end

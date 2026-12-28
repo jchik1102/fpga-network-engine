@@ -1,3 +1,4 @@
+// Reads packets to replay from host memory.
 module replay_dma(
  input logic clk,rst,abort_discard,running,
  input logic [31:0] epoch,input logic [3:0] claim_ready,

@@ -1,3 +1,4 @@
+// Sends interrupts as PCIe messages.
 module pcie_msi(
  input logic clk,rst,
  input logic irq,rearm,
@@ -34,7 +35,6 @@ module pcie_msi(
        end else if(cfg_msi_enable && armed) begin pending<=1;armed<=0;end
      end
      if(!cfg_msi_enable) pending<=0;
-     // re-arm after the capture so a same-cycle event isn't lost
      if(rearm) armed<=1;
    end
  end

@@ -1,3 +1,4 @@
+# Builds and runs one RTL testbench in XSim.
 param([ValidateSet('packet','axi','sg','control','replay','engine_axi','engine_pcie','pcie')][string]$Test='packet',[int]$Seed=17,[switch]$SkipCompile,
   [string[]]$Plusargs=@(),[string]$Label='',[string[]]$Defines=@())
 $ErrorActionPreference='Stop'
@@ -17,7 +18,6 @@ $engineRtl=@('packet_classifier','capture_ingress','axi_burst_master','descripto
   'replay_policy','replay_staging','dma_command_arbiter','capture_dma','replay_dma','engine_core') | ForEach-Object {"rtl/$_.sv"}
 $pcieRtl=@('pcie_requester','pcie_completer','pcie_msi','pcie_tx_arbiter','engine_pcie') | ForEach-Object {"rtl/$_.sv"}
 $fixture='packets.txt'
-# Design instances in each bench, for the code coverage summary.
 $dut=@{packet='packet_tb.dut';axi='axi_burst_tb.dut';replay='replay_tb.policy,replay_tb.staging';control='control_tb.dut';
   engine_axi='engine_axi_tb.dut';engine_pcie='engine_pcie_tb.dut';pcie='pcie_tb.dut,pcie_tb.arbiter';
   sg='sg_tb.validator,sg_tb.transfer,sg_tb.master'}[$Test]
@@ -52,12 +52,9 @@ try {
     $sources=$relativeSources | ForEach-Object {Join-Path $root $_}
     $defineArgs=@($Defines | ForEach-Object {@('-d',$_)})
     Invoke-Tool xvlog (@('-sv','-L','uvm')+$defineArgs+$sources) 'compile.log'
-    # Statement, branch and condition code coverage in xsim.codeCov/code (toggle
-    # is left out: xcrg 2025.2 crashed reporting it on the riscv-soc core).
     Invoke-Tool xelab @($top,'-L','uvm','-s',$top,'-timescale','1ns/1ps','-debug','typical','-mt','off',
       '-cc_type','sbc','-cov_db_dir','.','-cov_db_name','code') 'elaborate.log'
   }
-  # pwsh -File joins arrays into one comma string
   $extraArgs=($Plusargs | ForEach-Object {$_ -split ','} | Where-Object {$_} | ForEach-Object {"`n-testplusarg $_"}) -join ''
   "-sv_seed $Seed`n-testplusarg FIXTURE=$fixture`n-cov_db_name seed$Seed$extraArgs" | Set-Content run.args -Encoding ascii
   Invoke-Tool xsim @($top,'-R','-f','run.args','-log',"seed$Seed.log") "seed$Seed.console.log"

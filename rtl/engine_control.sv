@@ -1,3 +1,4 @@
+// AXI-Lite control registers, ring pointers and interrupts.
 module engine_control(
  input logic clk,rst,input logic [63:0] tick,input logic quiescent,abort_done,
  input logic [63:0] drop_count[0:5],
@@ -30,7 +31,6 @@ module engine_control(
  SQ_BASE,CQ_BASE,SQ_DOORBELL,CQ_ACK,RING_RECOVER,COUNTER_ORIGIN} write_kind_t;
  write_kind_t kind;
  write_kind_t d_kind;logic [2:0] d_ring,d_rule;logic [1:0] d_queue;logic [31:0] d_candidate;logic decoded;
- // ar_address holds the AR-handshake address; the master may change s_araddr afterwards.
  logic [31:0] ar_address;logic r_pending;logic [7:0] claim_eligible;
  function automatic logic base_legal(input logic [31:0] value,input integer ring_index,input logic completion_base);
    logic good;
@@ -46,7 +46,6 @@ module engine_control(
  always_comb begin
    config_locked=running || !quiescent || aborting;
    for(integer i=0;i<8;i++) begin
-     // a reservation counts as a used credit, so a stale value only delays a claim
      claim_ready[i]=claim_eligible[i] && !halted[i] && !reserved[i];
      irq_conditions[i]=events[i] || cq_producer[i]!=cq_consumer[i];
    end
@@ -142,8 +141,6 @@ module engine_control(
    for(integer b=0;b<4;b++) byte_mask[b*8+:8]={8{write_strobe[b]}};
    candidate=(old_value&~byte_mask)|(write_data&byte_mask);
    full_strobe=write_strobe==4'hf;delta=0;used=0;
-   // an accepted FAULT_CLEAR, the same as write_ok for that kind; computed on
-   // its own so the sticky fault registers do not wait for the ring checks
    fault_clear=execute_write && d_kind==FAULT_CLEAR && full_strobe && write_data==1 && !config_locked;
    write_ok=d_kind!=INVALID;
    if(write_strobe!=0) begin

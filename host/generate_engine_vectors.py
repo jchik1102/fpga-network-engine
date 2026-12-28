@@ -1,3 +1,4 @@
+"""Writes test vectors for the whole engine."""
 import argparse
 import json
 import random
@@ -139,10 +140,6 @@ def build_frames(rng):
         add(5, f"notify{i}", templates[0](rng.randrange(60, 200), 0))
     for i in range(THROUGHPUT_FRAMES):
         add(6, f"throughput{i}", templates[i % 4](1514, 0), gaps_zero=True)
-    # Phase 7: frames no rule can match (IPv6, ARP, VLAN) only reach a ring
-    # through the default queue, which the other phases leave at queue 3; here
-    # it is pointed at queues 0, 1 and 2 in turn. Zero gaps and fixed payloads,
-    # so these frames draw nothing from rng and the earlier stimulus is the same.
     unsupported = (bytes(base / IPv6() / UDP() / Raw(bytes(30))), bytes(base / ARP()) + bytes(18),
                    bytes(base / Dot1Q(vlan=5) / IP(src="1.2.3.4", dst="5.6.7.8") / UDP() / Raw(bytes(40))))
     for q, wire in enumerate(unsupported):
@@ -211,7 +208,6 @@ def generate(destination, seed):
         if row["round"] == 0 and row["queue"] == 2 and not row["lost"] and row["segments"][0].length >= 8:
             row["read_error"] = 1
             break
-    # Phase 7 descriptors are laid out last, so earlier layouts and cookies are unchanged.
     for index, f in enumerate(frames):
         if f["phase"] == 7:
             capture.append(dict(phase=7, queue=f["queue"], frame=index, kind=0, cookie=next(cookies),

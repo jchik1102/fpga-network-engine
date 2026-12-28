@@ -1,3 +1,4 @@
+"""Tests of the Python models."""
 import json
 from dataclasses import replace
 from pathlib import Path

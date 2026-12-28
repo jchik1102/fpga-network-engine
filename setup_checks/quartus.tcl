@@ -1,3 +1,4 @@
+# Builds the small RAM design in Quartus.
 package require ::quartus::project
 project_new ram_smoke -overwrite
 set_global_assignment -name FAMILY "MAX 10"

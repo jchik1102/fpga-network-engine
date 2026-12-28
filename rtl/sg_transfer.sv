@@ -1,3 +1,4 @@
+// Moves a packet between local memory and up to four segments of host memory.
 module sg_transfer(
  input logic clk,rst,
  input logic start,output logic ready,input logic to_host,

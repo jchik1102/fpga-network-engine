@@ -1,3 +1,4 @@
+"""Writes test vectors for packet replay."""
 import json
 import random
 from pathlib import Path

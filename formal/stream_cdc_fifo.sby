@@ -1,6 +1,4 @@
-# stream_cdc_fifo: asynchronous FIFO with two free-running clocks.
-# prove: unbounded proof (ABC PDR) at WIDTH=4, ADDR=2 (4 entries)
-# cover: full, tracked word read and the FIFO drained, tracked word read
+# SymbiYosys tasks for the asynchronous FIFO.
 [tasks]
 prove
 cover

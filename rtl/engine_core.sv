@@ -1,3 +1,4 @@
+// The capture and replay engine, and its top level with an AXI4 memory port.
 module engine_core(
  input logic clk,rst,
  input logic [31:0] s_data,input logic [3:0] s_keep,input logic s_valid,s_last,output logic s_ready,

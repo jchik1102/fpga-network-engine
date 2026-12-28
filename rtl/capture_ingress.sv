@@ -1,3 +1,4 @@
+// Buffers incoming packets and decides which ones to keep.
 module capture_ingress #(
  parameter integer FRAME_TIMEOUT=65536
 )(

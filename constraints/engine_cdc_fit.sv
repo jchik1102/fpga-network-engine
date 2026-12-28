@@ -1,7 +1,4 @@
-// synthesis only: engine_axi with its packet input on a separate clock.
-// The packet stream arrives on clk_pkt (registered once there), crosses into
-// the engine clock through rtl/stream_cdc_fifo.sv, and enters the unchanged
-// engine_axi_fit wrapper (which registers every engine port on clk).
+// Wrapper for building the engine with a separate packet clock.
 module engine_axi_cdc_fit(
  input logic clk,rst,
  input logic clk_pkt,pkt_rst,
@@ -21,13 +18,11 @@ module engine_axi_cdc_fit(
  input logic [63:0] m_rdata,input logic [1:0] m_rresp,input logic m_rlast,m_rvalid,output logic m_rready,
  output logic irq,quiescent,running,output logic [63:0] tick
 );
- // packet-clock domain: register the inputs and the ready output
  logic pkt_rst_r,pkt_valid_r,pkt_last_r,pkt_ready_w;logic [31:0] pkt_data_r;logic [3:0] pkt_keep_r;
  always_ff @(posedge clk_pkt) begin
    pkt_rst_r<=pkt_rst;pkt_data_r<=pkt_data;pkt_keep_r<=pkt_keep;pkt_valid_r<=pkt_valid;pkt_last_r<=pkt_last;
    pkt_ready<=pkt_ready_w;
  end
- // engine-clock reset for the FIFO's read side
  logic rst_r;
  always_ff @(posedge clk) rst_r<=rst;
 

@@ -1,14 +1,11 @@
 #!/usr/bin/env bash
-# Show that the stream_cdc_fifo proof (formal/stream_cdc_fifo.sby) catches
-# FIFO bugs: each mutant below must make the proof FAIL.
-# Writes results/formal/cdc_fifo_mutants.txt; exits 1 if a mutant passes.
+# Checks that the FIFO proof fails when a bug is injected.
 set -uo pipefail
 [[ -d $HOME/oss-cad-suite/bin ]] && export PATH=$HOME/oss-cad-suite/bin:$PATH
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 OUT=$ROOT/results/formal/cdc_fifo_mutants.txt
 mkdir -p "$(dirname "$OUT")"; : > "$OUT"
 status=0
-# name | sed expression applied to rtl/stream_cdc_fifo.sv
 while IFS='|' read -r name expr; do
   w=$(mktemp -d)
   cp "$ROOT"/formal/stream_cdc_fifo.sby "$ROOT"/formal/stream_cdc_fifo_formal.sv "$ROOT"/rtl/stream_cdc_fifo.sv "$w"/

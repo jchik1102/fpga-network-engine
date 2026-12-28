@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Runs the Python model tests.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p build/models

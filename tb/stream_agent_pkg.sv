@@ -1,3 +1,4 @@
+// UVM agent for the packet streams.
 `timescale 1ns/1ps
 package stream_agent_pkg;
  import uvm_pkg::*;

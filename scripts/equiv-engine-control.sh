@@ -1,11 +1,5 @@
 #!/usr/bin/env bash
-# Sequential equivalence check of rtl/engine_control.sv against the version
-# at a git revision (default 219866b on main, before the fault-clear timing change),
-# with yosys equiv_make/equiv_simple/equiv_induct. Registers are matched by
-# name, so this suits changes that keep the state the same and only
-# restructure logic. Then the same check on a mutant (fault_clear without its
-# config_locked term) must fail, to show the check can see a difference.
-# Log in results/formal/engine_control_equiv.log.
+# Checks that the control registers behave the same as in an earlier revision.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 rev=${1:-219866b}
@@ -28,7 +22,7 @@ equiv_induct -seq 3
 equiv_status -assert
 EOF
 log=results/formal/engine_control_equiv.log
-check() {  # $1 = label; compares $work/engine_control_new.sv with the old file
+check() {
   echo "== $1" >> "$log"
   (cd "$work" && yosys -q -l "$1.log" equiv.ys > /dev/null 2>&1) && rc=0 || rc=$?
   grep -E "unproven|proven|ERROR" "$work/$1.log" >> "$log" || true

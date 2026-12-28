@@ -1,3 +1,4 @@
+// Answers PCIe reads and writes to the engine's registers.
 module pcie_completer(
  input logic clk,rst,
  input logic [15:0] cfg_requester_id,input logic [63:0] cfg_bar0_base,

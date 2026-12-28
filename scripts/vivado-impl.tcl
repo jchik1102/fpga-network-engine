@@ -1,16 +1,8 @@
-# Out-of-context Vivado implementation (synthesis, placement, routing) of one
-# top for a Xilinx part, with reports. Called by scripts/run-vivado.ps1:
-#   vivado -mode batch -source vivado-impl.tcl -tclargs \
-#     <top> <part> <period_ns> <out_dir> <generics name:value+name:value or none> <xdc or none> <sources...>
-# With no XDC, one clock "clk" is created on port clk at <period_ns>. Ports are
-# out of context, so only register-to-register paths are timed (the designs
-# register their ports, like the Quartus fit wrappers). Prints
-# VIVADO_PASS/VIVADO_FAIL with slack, Fmax and resource counts.
+# Vivado synthesis, placement and routing of one top level, with reports.
 lassign $argv top part period out generics xdc
 set sources [lrange $argv 6 end]
 file mkdir $out
 set_part $part
-# .vhd/.vhdl sources are read as VHDL-2008, everything else as SystemVerilog.
 set vhdl [lsearch -all -inline -regexp $sources {\.vhdl?$}]
 if {[llength $vhdl]} { read_vhdl -vhdl2008 $vhdl }
 read_verilog -sv [lsearch -all -inline -not -regexp $sources {\.vhdl?$}]
@@ -23,7 +15,6 @@ if {$xdc ne "none"} {
   read_xdc -mode out_of_context $out/clock.xdc
 }
 set g {}
-# name:value+name:value, because vivado.bat splits arguments at "=" and ","
 if {$generics ne "none"} { foreach kv [split $generics +] { lappend g -generic [string map {: =} $kv] } }
 synth_design -top $top -part $part -mode out_of_context {*}$g
 opt_design
@@ -44,8 +35,6 @@ set whs [get_property SLACK [get_timing_paths -hold -max_paths 1]]
 set worst [get_timing_paths -setup -max_paths 1]
 set clk_period [get_property PERIOD [get_property ENDPOINT_CLOCK $worst]]
 set fmax [format %.2f [expr {1000.0 / ($clk_period - $wns)}]]
-# Resource counts from Vivado's own utilization report (counting LUT cells
-# would count both halves of a dual-output LUT).
 set util [report_utilization -return_string]
 proc util_value {util name} {
   set pattern [string map [list NAME $name] {\|\s*NAME\s*\|\s*([0-9.]+)}]

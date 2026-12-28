@@ -1,6 +1,4 @@
-# Clock-domain-crossing reports for a two-clock fit (engine_axi_cdc_fit):
-# metastability analysis of the identified synchronizers and the clock
-# transfers between the domains.
+# Reports the clock domain crossings of a Quartus build.
 set project [lindex $argv 0]
 project_open $project
 create_timing_netlist

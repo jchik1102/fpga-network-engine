@@ -1,3 +1,4 @@
+"""Tests the Python packages, file copying and packet tools."""
 import hashlib
 import json
 import subprocess

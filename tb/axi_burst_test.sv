@@ -1,3 +1,4 @@
+// UVM test of the AXI4 burst master.
 `timescale 1ns/1ps
 interface burst_test_if(input logic clk);
  logic rst=1;

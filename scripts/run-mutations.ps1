@@ -1,3 +1,4 @@
+# Checks that the RTL tests catch injected bugs.
 param([string[]]$Only=@())
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent

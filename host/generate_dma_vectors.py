@@ -1,3 +1,4 @@
+"""Writes test vectors for the DMA."""
 import json
 from pathlib import Path
 from models.abi import Descriptor, Segment

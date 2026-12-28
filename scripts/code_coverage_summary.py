@@ -1,18 +1,4 @@
-"""Summarize an XSim (xcrg) code coverage HTML report for the design under test.
-
-xcrg writes code coverage only as HTML, and its totals include every module
-in the snapshot, testbench too. This reads the per-module pages, keeps the
-modules that have an instance under one of the --dut hierarchy prefixes, and
-writes per-module and total statement, branch and condition counts, then the
-line numbers of statements that never executed. A module with several
-instances is counted once, as xcrg reports it (all instances combined).
-
-usage: code_coverage_summary.py REPORT_DIR --dut PREFIX [--dut PREFIX ...]
-                                --label NAME --out FILE [--root PATH]
-REPORT_DIR is the xcrg -report_dir (it contains codeCoverageReport/); --root
-is the repository path as XSim saw it, removed from source paths.
-The last line is CODE_COVERAGE <label> statements=a/b (p%) branches=...
-"""
+"""Summarizes a Vivado code coverage report."""
 import argparse
 import html
 import re
@@ -36,7 +22,6 @@ def section(page, title):
 
 
 def module_counts(page):
-    """(covered, total) for each kind, from the module page's summary tables."""
     counts = {}
     for key, title in KINDS:
         text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", section(page, title)))

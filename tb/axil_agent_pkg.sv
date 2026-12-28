@@ -1,3 +1,4 @@
+// UVM agent for the AXI-Lite control bus.
 `timescale 1ns/1ps
 package axil_agent_pkg;
  import uvm_pkg::*;

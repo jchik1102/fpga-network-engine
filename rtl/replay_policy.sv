@@ -1,3 +1,4 @@
+// Decides when a replayed packet is sent and whether it is dropped.
 module replay_policy(
  input logic clk,rst,start,output logic ready,
  input logic fixed_mode,input logic [63:0] start_tick,captured_tick,origin_tick,interval,delay_ticks,
@@ -23,7 +24,6 @@ module replay_policy(
        end
        HASH:begin
 `ifdef MUTATION_WRONG_LOSS
-         // equivalent mutant for this corpus, kept on purpose
          x<=seed_q^(sequence_q*32'h9e3779b8)^({30'b0,queue_q}*32'h85ebca6b);
 `elsif MUTATION_LOSS_IGNORES_QUEUE
          x<=seed_q^(sequence_q*32'h9e3779b9);
@@ -32,7 +32,6 @@ module replay_policy(
 `endif
          state<=fixed_q?MULTIPLY:SHIFT13;
        end
-       // serial shift-add multiply instead of a combinational 64x32 one, for timing
        MULTIPLY:begin
          if(multiplier[0]) accumulator<=accumulator+multiplicand;
          multiplier<=multiplier>>1;multiplicand<=multiplicand<<1;count<=count+1'b1;

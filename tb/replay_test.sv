@@ -1,3 +1,4 @@
+// UVM test of packet replay.
 `timescale 1ns/1ps
 interface replay_test_if(input logic clk);
  logic rst=1,tick_load=0;logic [63:0] tick=0,tick_value=0;
@@ -83,7 +84,6 @@ package replay_test_pkg;
      end
      late_ticks=frame.first_tick-due;expect_true(late_ticks<64'h8000000000000000,"no early departure");
      expect_true(late_ticks<20000,"bounded positive scheduling lateness");if(late_ticks>maximum_lateness) maximum_lateness=late_ticks;
-     // sample after the nba update, not on the tlast edge
      @(negedge control.clk);
      if(metadata) begin expect_true(control.finished[q],"frame finished flag");expect_true(control.departure_tick[q]==frame.first_tick,"departure timestamp from monitor");end
      frames++;

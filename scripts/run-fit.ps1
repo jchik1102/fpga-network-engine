@@ -1,3 +1,4 @@
+# Builds one version of the engine in Quartus and saves the reports.
 param([ValidateSet('engine_axi','engine_pcie','engine_axi_cdc')][string]$Top='engine_axi')
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent

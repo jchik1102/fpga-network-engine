@@ -1,3 +1,4 @@
+# Copies a file in Windows and prints its checksum.
 param([string]$Source,[string]$Destination)
 $ErrorActionPreference='Stop'
 $bytes=[IO.File]::ReadAllBytes($Source)

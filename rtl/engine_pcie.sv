@@ -1,3 +1,4 @@
+// Top level of the engine with the simulated PCIe transaction layer.
 module engine_pcie(
  input logic clk,rst,
  input logic [31:0] s_data,input logic [3:0] s_keep,input logic s_valid,s_last,output logic s_ready,

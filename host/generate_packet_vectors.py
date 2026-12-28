@@ -1,3 +1,4 @@
+"""Writes test vectors for packet capture."""
 import argparse
 import json
 import random
@@ -30,7 +31,6 @@ def generate(destination, seed=20261009):
         observed,bad,_=observe_beats(channel)
         gaps=[rng.randrange(8) for _ in channel]
         if gap_override: gaps[gap_override[0]]=gap_override[1]
-        # watchdog is 256 in this unit test, the long gap trips it on purpose
         timed_out=bool(gap_override and gap_override[1]>=65536)
         expected=classify(observed,RULES,3,bad_mask=bad,watchdog=timed_out,reserved=tuple(n<4 for n in occupancy))
         slot=tails[expected.queue]

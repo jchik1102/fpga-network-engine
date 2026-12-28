@@ -1,3 +1,4 @@
+"""Python model of replay timing and packet loss."""
 MASK64 = (1 << 64) - 1
 
 

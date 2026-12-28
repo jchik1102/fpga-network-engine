@@ -1,3 +1,4 @@
+# Runs one check with a time limit.
 param(
   [ValidateSet('XSim','Quartus','Packet','Axi','Sg','Control','Replay','EngineAxi','EnginePcie','Pcie','FitAxi','FitPcie','TimeoutProbe','ExitProbe')][string]$Check='XSim',
   [ValidateRange(1,14400)][int]$TimeoutSeconds=600,

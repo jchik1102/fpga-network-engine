@@ -1,3 +1,4 @@
+// Holds replayed packets until they are sent.
 module replay_staging(
  input logic clk,rst,abort_discard,input logic [63:0] tick,
  input logic write_valid,input logic [1:0] write_queue,input logic [8:0] write_word,
@@ -14,13 +15,9 @@ module replay_staging(
  logic [15:0] lengths[0:3];logic [63:0] dues[0:3];logic [3:0] losses;
  logic [1:0] rr,selected,choice;logic choose;
  logic [8:0] word_index;logic started;logic [63:0] wait_time[0:3];
- // new head starts ineligible so a stale compare can never depart early
  logic [3:0] eligible_q;
  typedef enum logic [1:0] {IDLE,ADDRESS,SEND} state_t;
  state_t state;
- // one 2048x8 ram per byte lane, each the plain simple dual-port template
- // that quartus (M9K) and vivado (block ram) both infer; write_keep picks the
- // lanes. vivado turned the earlier packed byte-enable array into registers.
  genvar b;
  generate for(b=0;b<4;b=b+1) begin:lane
    (* ramstyle="M9K" *) logic [7:0] memory[0:2047];
@@ -33,7 +30,6 @@ module replay_staging(
  assign ram_data={lane[3].q,lane[2].q,lane[1].q,lane[0].q};
  always_comb begin
    stage_ready=~occupied;busy=state!=IDLE;
-   // look-ahead read: ram output only advances on a handshake
    read_word=(state==SEND && m_ready)?word_index+1'b1:word_index;
    choose=0;choice=rr;
    for(integer q=0;q<4;q++) wait_time[q]=tick-dues[q];

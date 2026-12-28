@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Checks the Python environment.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p build/setup/python

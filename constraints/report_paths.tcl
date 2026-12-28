@@ -1,3 +1,4 @@
+# Reports the slowest paths of a Quartus build.
 set project [lindex $argv 0]
 project_open $project
 create_timing_netlist

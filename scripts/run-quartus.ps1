@@ -1,3 +1,4 @@
+# Checks that Quartus works with a small design.
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
 $bin='C:\intelFPGA_lite\24.1std\quartus\bin64'

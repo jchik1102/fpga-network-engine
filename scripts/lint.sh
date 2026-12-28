@@ -1,9 +1,5 @@
 #!/usr/bin/env bash
-# Verilator lint (-Wall) of the synthesizable RTL: both transport tops and the
-# async FIFO. Warnings listed with a reason in scripts/lint_waivers.vlt are
-# accepted; any other warning or error fails. Two rules are off for every
-# file: UNUSEDSIGNAL and UNUSEDPARAM (unused bits of a wider bus or record, and
-# ports a module does not use). Output in results/lint/.
+# Lints the RTL with Verilator.
 set -uo pipefail
 [[ -d $HOME/oss-cad-suite/bin ]] && export PATH=$HOME/oss-cad-suite/bin:$PATH
 cd "$(dirname "$0")/.."

@@ -1,5 +1,5 @@
+// UVM model of a PCIe host.
 `timescale 1ns/1ps
-// ordering is deliberately weak: only device reads flush posted writes
 package pcie_host_pkg;
  import uvm_pkg::*;import axi_memory_agent_pkg::*;import host_software_pkg::*;
  `include "uvm_macros.svh"
@@ -177,7 +177,6 @@ package pcie_host_pkg;
        end
      end
    endtask
-   // all locals at task scope, xsim 2025.2 crashes otherwise
    task serve_read(tlp_packet t);
      bit [63:0] a,cursor,boundary;int lead,count,remaining,chunk,rcb;bit [7:0] tag;bit [64:0] offset;
      longint unsigned when;int unsigned start;injection_t injection;bit unsupported,final_piece;
@@ -215,7 +214,6 @@ package pcie_host_pkg;
        if(injection==INJ_BAD_BC) begin c.dw[1][11:0]=c.dw[1][11:0]+4;injection=INJ_NONE;end
        if(injection==INJ_BAD_LENGTH) begin c.dw[0][9:0]=c.dw[0][9:0]+1;injection=INJ_NONE;end
        if(injection==INJ_EXTRA_DATA) begin c.dw.push_back(32'hdeadbeef);injection=INJ_NONE;end
-       // One data word fewer than the header's length: the TLP ends early.
        if(injection==INJ_SHORT_DATA && c.dw.size()>4) begin void'(c.dw.pop_back());injection=INJ_NONE;end
        if(injection==INJ_LATE) when+=late_delay;
        schedule(c,when,tag,1,final_piece);

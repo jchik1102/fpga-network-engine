@@ -1,3 +1,4 @@
+// Checks that the simulator reports failed assertions.
 `timescale 1ns/1ps
 module assertion_smoke;
  bit clk=0; always #5 clk=~clk;

@@ -1,3 +1,4 @@
+// Checks the simulator's random number functions.
 `timescale 1ns/1ps
 module random_calls;
   integer signed_value;

@@ -1,3 +1,4 @@
+"""Python model of the descriptor and completion formats."""
 import struct
 from dataclasses import dataclass
 

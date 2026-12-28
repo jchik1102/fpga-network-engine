@@ -1,11 +1,5 @@
 #!/usr/bin/env python3
-"""List the RTL lines that no bench executes.
-
-Each bench's code-coverage summary (results/code-coverage/<bench>_s<seed>.txt)
-lists the lines of each module that never executed in that bench. A line is
-reported here only if it is in that list for every bench and seed whose
-design contains the module. Writes results/code-coverage/never_executed.txt.
-"""
+"""Lists the RTL lines that no testbench executes."""
 import collections
 import glob
 import re

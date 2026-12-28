@@ -1,3 +1,4 @@
+// Checks the simulator's support for UVM.
 `timescale 1ns/1ps
 interface tiny_if(input bit clk);
   logic flag=0;

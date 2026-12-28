@@ -1,3 +1,4 @@
+// Interfaces shared by the testbenches.
 `timescale 1ns/1ps
 interface stream_if(input logic clk);
  logic rst=1;

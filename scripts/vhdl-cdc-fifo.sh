@@ -1,15 +1,5 @@
 #!/usr/bin/env bash
-# Checks of the VHDL-2008 async FIFO, rtl/vhdl/stream_cdc_fifo.vhd (make vhdl):
-#   1. the cocotb tests of the SystemVerilog FIFO (tb/cocotb/cdc_fifo_tests.py),
-#      unchanged, on the VHDL with GHDL; they must pass;
-#   2. the same tests on the VHDL versions of the 4 FIFO mutants; each must fail;
-#   3. EQY equivalence of the VHDL (GHDL Yosys plugin) against the
-#      SystemVerilog (yosys-slang); it must pass;
-#   4. the same equivalence check with each VHDL mutant as the gate; each must
-#      fail, to show the check can see a difference.
-# Logs in results/vhdl/; summary in results/vhdl/summary.txt. Exits 1 on any
-# unexpected result. Needs the repo's .venv (cocotb) and OSS CAD Suite (GHDL,
-# EQY, yosys with the slang and ghdl plugins).
+# Tests the VHDL FIFO and compares it with the SystemVerilog one.
 set -uo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT"
@@ -24,14 +14,12 @@ note() { echo "$*" | tee -a "$SUM"; }
 
 { ghdl --version | head -1; yosys -V; echo "EQY from $(command -v eqy)"; } > "$OUT/versions.txt"
 
-# 1. cocotb on the VHDL
 if python -m pytest tb/cocotb_vhdl -v -s > "$OUT/cocotb.log" 2>&1; then
   note "VHDL_COCOTB_PASS $(grep -oE 'TESTS=[0-9]+ PASS=[0-9]+ FAIL=[0-9]+' "$OUT/cocotb.log" | tail -1)"
 else
   note "VHDL_COCOTB_FAIL (see $OUT/cocotb.log)"; status=1
 fi
 
-# 2. cocotb on the VHDL mutants
 for m in $MUTANTS; do
   if CDC_MUTANT=$m python -m pytest tb/cocotb_vhdl -q > "$OUT/cocotb-$m.log" 2>&1; then
     note "VHDL_COCOTB_MUTATION_MISSED $m"; status=1
@@ -40,8 +28,7 @@ for m in $MUTANTS; do
   fi
 done
 
-# 3 and 4. EQY, VHDL (gate) against SystemVerilog (gold)
-eqy_run() {  # $1 = label, $2 = VHDL file for the gate; prints PASS or FAIL
+eqy_run() {
   local w=build/vhdl/eqy-$1
   rm -rf "$w"; mkdir -p "$w"
   cp rtl/stream_cdc_fifo.sv "$w"/
@@ -72,7 +59,6 @@ sys.stdout.write(text.replace(old, new))
 EOF
   r=$(eqy_run "mutant_$m" build/vhdl/mutants/$m.vhd)
   failed=$(grep -oE "Failed to prove equivalence of partition [^ ]+" "$OUT/eqy-mutant_$m.log" | sed 's/.*partition //' | tr '\n' ' ')
-  # Detected only if EQY ran and found unprovable partitions, not if it crashed.
   if [[ $r == FAIL && -n $failed ]]; then note "VHDL_EQUIV_MUTATION_DETECTED $m unproven: $failed"
   elif [[ $r == FAIL ]]; then note "VHDL_EQUIV_MUTATION_ERROR $m (no partition result, see $OUT/eqy-mutant_$m.log)"; status=1
   else note "VHDL_EQUIV_MUTATION_MISSED $m"; status=1; fi

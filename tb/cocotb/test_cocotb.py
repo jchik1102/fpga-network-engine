@@ -1,15 +1,4 @@
-"""Build and run the cocotb testbenches with Icarus Verilog.
-
-    python -m pytest tb/cocotb -v        (make cocotb; needs iverilog on PATH)
-
-Put the Python that has cocotb first on PATH (OSS CAD Suite bundles its own).
-cocotb writes results to tb/cocotb/test_<name>.result.xml and fails the
-pytest case if any cocotb test failed.
-
-CDC_MUTANT=<name> builds a copy of rtl/stream_cdc_fifo.sv with one of the
-defects below (the same ones scripts/formal-cdc-mutants.sh uses), to show
-the tests fail on it.
-"""
+"""Builds and runs the cocotb tests with Icarus Verilog."""
 import os
 from pathlib import Path
 
@@ -25,7 +14,6 @@ MUTANTS = {
 }
 
 
-# COCOTB_SIM=questa runs the same tests in Questa (scripts/run-questa.ps1).
 SIM = os.environ.get("COCOTB_SIM", "icarus")
 
 
@@ -43,6 +31,5 @@ def test_cdc_fifo():
     runner = get_runner(SIM)
     runner.build(sources=[source], hdl_toplevel="stream_cdc_fifo", build_dir=build,
                  build_args=["-g2012"] if SIM == "icarus" else ["-timescale", "1ns/1ps"], timescale=("1ns", "1ps"), always=True)
-    # Questa finds the compiled library in its working directory, so it runs in the build directory.
     runner.test(hdl_toplevel="stream_cdc_fifo", test_module="cdc_fifo_tests", test_dir=HERE if SIM == "icarus" else build,
                 build_dir=build)

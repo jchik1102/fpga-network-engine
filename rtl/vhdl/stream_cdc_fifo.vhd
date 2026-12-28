@@ -1,32 +1,12 @@
--- VHDL-2008 version of rtl/stream_cdc_fifo.sv: an asynchronous FIFO for a
--- ready/valid stream crossing between two unrelated clocks (Gray-code
--- pointers, after Cummings, "Simulation and Synthesis Techniques for
--- Asynchronous FIFO Design").
---
--- Same ports, generics, registers and register names as the SystemVerilog
--- module, so the two can be checked against each other by name
--- (scripts/vhdl-cdc-fifo.sh runs the cocotb tests on this file with GHDL and
--- an equivalence check against the SystemVerilog with EQY).
---
--- Each side keeps a binary pointer one bit wider than the address and a Gray
--- copy of it. Only the Gray pointers cross domains, each through a two-flop
--- synchronizer; because a Gray pointer changes one bit per increment, the
--- receiving side samples either the old or the new value, never a mix. The
--- write side compares its pointer with the synchronized read pointer (full);
--- the read side compares with the synchronized write pointer (empty). Both
--- views lag the other side, so full and empty can only be pessimistic: the
--- FIFO never overflows or underflows. The read port is first-word-fall-through.
---
--- Resets are synchronous to their own clocks and must be asserted together
--- (a system reset), so both sides start empty. ADDR must be at least 2.
+-- VHDL-2008 version of the asynchronous FIFO, with Gray-code pointers after Cummings.
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 
 entity stream_cdc_fifo is
   generic (
-    WIDTH : positive := 37;   -- {last, keep[3:0], data[31:0]} for the 32-bit packet stream
-    ADDR  : positive := 4     -- 2**ADDR entries
+    WIDTH : positive := 37;
+    ADDR  : positive := 4
   );
   port (
     s_clk, s_rst : in  std_logic;
@@ -47,9 +27,6 @@ architecture rtl of stream_cdc_fifo is
 
   signal mem : mem_t;
   signal w_bin, w_gray, r_bin, r_gray : ptr_t;
-  -- Synchronizer stages: the other side's Gray pointer, two flops deep. The
-  -- attributes mark them for Quartus's metastability analysis and, with
-  -- ASYNC_REG, keep Vivado from separating or optimizing the two flops.
   signal w_sync1, w_sync2, r_sync1, r_sync2 : ptr_t;
   attribute ASYNC_REG : string;
   attribute ASYNC_REG of w_sync1, w_sync2, r_sync1, r_sync2 : signal is "TRUE";
@@ -65,10 +42,7 @@ architecture rtl of stream_cdc_fifo is
     return b xor shift_right(b, 1);
   end function;
 begin
-  -- ------------------------------------------------------------ write side
   w_bin_next <= w_bin + 1;
-  -- Full when the write pointer is a whole lap ahead of the synchronized read
-  -- pointer: in Gray code, the top two bits differ and the rest are equal.
   full <= '1' when w_gray = ((not r_sync2(ADDR downto ADDR-1)) & r_sync2(ADDR-2 downto 0)) else '0';
   s_ready_i <= not s_rst and not full;
   s_ready <= s_ready_i;
@@ -90,11 +64,6 @@ begin
     end if;
   end process;
 
-  -- The storage has no reset, in its own process so synthesis sees a plain
-  -- RAM write port. write_en is already low in reset (through s_ready_i);
-  -- the s_rst term repeats the SystemVerilog, where the write sits in the
-  -- reset's else branch, so the equivalence check can match the two even
-  -- when it treats s_ready as a free cut point.
   storage : process (s_clk)
   begin
     if rising_edge(s_clk) then
@@ -104,7 +73,6 @@ begin
     end if;
   end process;
 
-  -- ------------------------------------------------------------- read side
   r_bin_next <= r_bin + 1;
   empty <= '1' when r_gray = w_sync2 else '0';
   m_valid_i <= not m_rst and not empty;

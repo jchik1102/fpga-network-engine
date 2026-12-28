@@ -1,13 +1,11 @@
 #!/usr/bin/env bash
-# Copy the logs and reports that back the README numbers from build/ into
-# results/, with a provenance file. Run after scripts/run-all.ps1.
+# Copies the logs behind the README's numbers into results/.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 out=results
 mkdir -p "$out/regression" "$out/fit"
 cp build/regression/*.log build/regression/summary.txt "$out/regression/"
 cp build/comparison_s*.json "$out/" 2>/dev/null || true
-# Code coverage summaries of each regression run (build/<test>_s<seed>/).
 mkdir -p "$out/code-coverage"
 for f in build/*_s[0-9]*/code-coverage[0-9]*.txt; do
   [[ -f $f ]] && cp "$f" "$out/code-coverage/$(basename "$(dirname "$f")").txt"

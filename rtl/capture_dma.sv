@@ -1,3 +1,4 @@
+// Writes captured packets and their completions to host memory.
 module capture_dma(
  input logic clk,rst,abort_discard,
  input logic [31:0] epoch,input logic [3:0] claim_ready,

@@ -1,3 +1,4 @@
+# Checks that XSim, UVM and assertions work on this computer.
 param([switch]$SkipCompile)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
@@ -42,7 +43,6 @@ try {
   if((Get-Content assert-fail.log -Raw) -notmatch 'EXPECTED_SVA_FAILURE') {throw 'Negative assertion not detected'}
   & (Get-Process -Id $PID).Path -NoProfile -File "$PSScriptRoot/check-xsim-log.ps1" -Log assert-fail.log -Marker SVA_PASS
   if($LASTEXITCODE -ne 1) {throw 'Deliberate SVA failure did not propagate into runner failure'}
-  # xsim can exit 0 after an hdl fatal, so the log is checked too
   "EXPECTED_NEGATIVE: SVA detected; native exit=$negativeExit; wrapper verdict=FAIL" | Set-Content negative-verdict.txt
   Invoke-Tool xvlog @('-sv',"$root/setup_checks/random_calls.sv") 'system-random-compile.log'
   Invoke-Tool xelab @('random_calls','-s','random_calls') 'system-random-elaborate.log'

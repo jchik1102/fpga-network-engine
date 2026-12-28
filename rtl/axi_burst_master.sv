@@ -1,3 +1,4 @@
+// AXI4 burst master.
 module axi_burst_master(
  input logic clk,rst,
  input logic rd_valid,output logic rd_ready,input logic [31:0] rd_address,input logic [7:0] rd_bytes,

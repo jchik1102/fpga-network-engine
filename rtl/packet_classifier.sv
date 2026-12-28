@@ -1,3 +1,4 @@
+// Reads packet headers and matches them against the rules.
 module packet_classifier (
  input logic [511:0] header,
  input logic [15:0] frame_length,

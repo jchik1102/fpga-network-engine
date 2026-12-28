@@ -1,3 +1,4 @@
+// Shares the memory master between capture and replay.
 module dma_command_arbiter(
  input logic clk,rst,
  input logic [1:0] c_rd_valid,output logic [1:0] c_rd_ready,input logic [31:0] c_rd_address[0:1],input logic [7:0] c_rd_bytes[0:1],

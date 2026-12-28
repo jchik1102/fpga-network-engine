@@ -1,3 +1,4 @@
+# Reports the worst timing slack of each module.
 set project [lindex $argv 0]
 project_open $project
 create_timing_netlist

@@ -1,6 +1,4 @@
-# pcie_requester: tag allocation and completion matching.
-# prove: unbounded proof (ABC PDR), with TIMEOUT=8 (see pcie_requester_formal.sv)
-# cover: reachability of multi-tag, completion, quarantine and tag reuse
+# SymbiYosys tasks for the PCIe requester.
 [tasks]
 prove
 cover

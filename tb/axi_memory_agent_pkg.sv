@@ -1,3 +1,4 @@
+// UVM model of an AXI4 memory.
 `timescale 1ns/1ps
 package axi_memory_agent_pkg;
  import uvm_pkg::*;

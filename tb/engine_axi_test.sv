@@ -1,3 +1,4 @@
+// UVM test of the whole engine with an AXI4 memory.
 `timescale 1ns/1ps
 package engine_axi_test_pkg;
  import uvm_pkg::*;import stream_agent_pkg::*;import axi_memory_agent_pkg::*;import axil_agent_pkg::*;import host_software_pkg::*;
@@ -95,9 +96,6 @@ module engine_axi_tb;
    run_test("engine_axi_test");
  end
  initial begin #1000000000;$fatal(1,"WATCHDOG engine_axi");end
- // sg_transfer reads its four-entry segment arrays with a 3-bit index. The descriptor
- // validator guarantees a packet ends within its listed segments, so the index must
- // never be 4 while a chunk is being planned (state PLAN = 1).
  always @(posedge clk) if(!rst) begin
    if(dut.core.capture.scatter.state==4'd1 && dut.core.capture.scatter.index>3'd3) $fatal(1,"capture sg_transfer planned past its last segment");
    if(dut.core.replay.gather.state==4'd1 && dut.core.replay.gather.index>3'd3) $fatal(1,"replay sg_transfer planned past its last segment");

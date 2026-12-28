@@ -1,3 +1,4 @@
+// UVM test of the scatter-gather transfer.
 `timescale 1ns/1ps
 interface sg_test_if(input logic clk);
  logic rst=1,start=0,to_host=0,abort=0,ready,done;
@@ -87,9 +88,6 @@ package sg_test_pkg;
        cases_checked++;
      end
      $fclose(fd);
-     // Abort during a transfer, at a range of delays after the start: the transfer must
-     // end with status 1 and return to idle. Then the same transfer, not aborted, must
-     // complete normally. Uses the last error-free case of the fixture.
      expect_true(have_last,"no error-free case to abort");
      memory.read_error_enable=0;memory.write_error_enable=0;
      for(int d=1;d<=41;d+=4) begin
@@ -142,8 +140,5 @@ module sg_tb;
    run_test("sg_test");
  end
  initial begin #20000000;$fatal(1,"WATCHDOG SG");end
- // sg_transfer reads its four-entry segment arrays with a 3-bit index. The descriptor
- // validator guarantees a packet ends within its listed segments, so the index must
- // never be 4 while a chunk is being planned (state PLAN = 1).
  always @(posedge clk) if(!command.rst && transfer.state==4'd1 && transfer.index>3'd3) $fatal(1,"sg_transfer planned past its last segment");
 endmodule

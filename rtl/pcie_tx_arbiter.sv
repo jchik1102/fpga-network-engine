@@ -1,3 +1,4 @@
+// Shares the PCIe transmit port.
 module pcie_tx_arbiter(
  input logic clk,rst,
  input logic [3:0] s_valid,output logic [3:0] s_ready,

@@ -1,3 +1,4 @@
+# Runs the full regression.
 param([switch]$Mutations,[switch]$Fit,[string]$Seeds='17')
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent

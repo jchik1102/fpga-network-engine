@@ -1,3 +1,4 @@
+"""Turns simulation logs into packet captures and performance numbers."""
 import argparse
 import json
 from collections import Counter, defaultdict

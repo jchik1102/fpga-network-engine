@@ -1,3 +1,4 @@
+"""Python model of the descriptor rings and host memory."""
 from dataclasses import dataclass
 from .abi import Descriptor
 

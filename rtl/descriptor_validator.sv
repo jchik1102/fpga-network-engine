@@ -1,3 +1,4 @@
+// Checks a DMA descriptor for errors.
 module descriptor_validator(
  input logic [511:0] descriptor,
  input logic replay,

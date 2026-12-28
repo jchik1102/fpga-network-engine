@@ -1,3 +1,4 @@
+// Host software model and scoreboard of the engine tests.
 `timescale 1ns/1ps
 package host_software_pkg;
  import uvm_pkg::*;import stream_agent_pkg::*;import axi_memory_agent_pkg::*;
@@ -291,7 +292,6 @@ package host_software_pkg;
        end else begin
          idle+=64;
          expect_true(idle<timeout,$sformatf("%s: progress within %0d cycles, %0d records outstanding",phase_name,timeout,outstanding()));
-         // poll producers early to catch one that runs ahead of visibility
          for(int r=0;r<8;r++) if(expected[r].size()>0) service_ring(r);
        end
      end
@@ -423,7 +423,6 @@ package host_software_pkg;
        begin
          int outputs_at_start=outputs,waits=0;
          while(outputs<outputs_at_start+1) platform.wait_cycles(1);
-         // hold the started frame with backpressure so aborting stays observable
          while(!platform.output_active()) begin platform.wait_cycles(1);waits++;expect_true(waits<200000,"replay output for abort");end
          sink_config.force_stall=1;platform.wait_cycles(2);
          abort_midframe_input=platform.input_active();
@@ -522,14 +521,6 @@ package host_software_pkg;
      wr('h8,2);wait_quiescent("throughput end");sink_config.full_rate=0;configure_replay(1,0,0,1);
      `uvm_info("HOST",$sformatf("%s throughput workload: 16 x 1514-byte capture and replay complete",platform.name()),UVM_LOW)
    endtask
-   // Unsupported frames (no header the rules can match) always go to the
-   // default queue, which every other phase leaves at queue 3. Point it at
-   // queues 0, 1 and 2 in turn (fixture phase 7), so every capture ring also
-   // returns an UNSUPPORTED record.
-   // A replay descriptor that cannot be read from host memory: the replay engine must
-   // halt that ring with fault code 1 (descriptor read), publish no completion record,
-   // and recover through abort and ring recovery like the capture fault above. No
-   // frame is sent and no record is expected, so the earlier phases are unchanged.
    task phase_replay_fault();
      bit [31:0] value,conditions,seqno;bit seen;int r=4;
      wr('h8,2);wait_quiescent("replay fault setup");

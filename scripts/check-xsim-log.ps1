@@ -1,3 +1,4 @@
+# Checks a simulation log for errors and the pass message.
 param([Parameter(Mandatory=$true)][string]$Log,[Parameter(Mandatory=$true)][string]$Marker)
 $ErrorActionPreference='Stop'
 $text=Get-Content -LiteralPath $Log -Raw

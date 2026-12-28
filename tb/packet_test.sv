@@ -1,3 +1,4 @@
+// UVM test of packet capture.
 `timescale 1ns/1ps
 interface capture_test_if(input logic clk);
  logic rst=1,admit=0,drop_on_full=1,abort_discard=0;

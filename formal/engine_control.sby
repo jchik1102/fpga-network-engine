@@ -1,7 +1,4 @@
-# engine_control: AXI-Lite slave protocol and ring counter invariants.
-# prove: unbounded proof (k-induction, depth 6; the harness's helper
-#        invariants make every property inductive)
-# cover: reachability of the main events
+# SymbiYosys tasks for the control registers.
 [tasks]
 prove
 cover

@@ -1,20 +1,5 @@
 #!/usr/bin/env python3
-"""Check that the numbers in README.md appear in the result files they cite.
-
-For every README line that links to something under results/, each number on
-that line (three or more digits, commas ignored) must appear in one of the
-linked files, or in a folder the line links to. Numbers that are derived
-(a sum, a percentage, an Fmax computed from slack) or that come from another
-file are listed in scripts/readme_numbers_allow.txt, one per line:
-
-    <number> <path under the repository>    the number must appear in that file
-    <number> derived: <how it is computed>  accepted, with the reason on record
-    <number> text: <why it is not a result> versions, dates, sizes, addresses
-
-The same script is used in riscv-soc, tensor-accelerator and
-fpga-network-engine. Exit status 1 if any number is unaccounted for, or if an
-allow-list entry is unused or points at a file that does not hold the number.
-"""
+"""Checks the README's numbers against the result files that it links to."""
 import os
 import re
 import sys
@@ -70,8 +55,8 @@ def main():
         links = [target for target in links if target.startswith("results")]
         if not links:
             continue
-        text = re.sub(r"\[([^\]]*)\]\([^)]*\)", " ", line)   # drop link text and targets
-        text = re.sub(r"`[^`]*`", " ", text)                   # drop code spans
+        text = re.sub(r"\[([^\]]*)\]\([^)]*\)", " ", line)
+        text = re.sub(r"`[^`]*`", " ", text)
         evidence = "".join(linked_text(link, cache) for link in links)
         for token in sorted(set(NUMBER.findall(text))):
             number = token.rstrip(",").replace(",", "")

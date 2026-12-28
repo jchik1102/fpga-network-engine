@@ -1,15 +1,10 @@
+# Implements one version of the engine in Vivado.
 param(
     [ValidateSet('engine_axi', 'engine_pcie', 'engine_axi_cdc')][string]$Top = 'engine_axi',
     [string]$Vivado = 'C:\AMDDesignTools\2025.2\Vivado',
     [string]$Part = 'xc7a100tcsg324-1',
-    # engine_axi_cdc only: build the async FIFO from rtl/vhdl/stream_cdc_fifo.vhd
-    # (a mixed SystemVerilog and VHDL design), into build/vivado/engine_axi_cdc_vhdl/.
     [switch]$VhdlFifo
 )
-# Out-of-context Vivado implementation of a fit wrapper (the same registered
-# tops Quartus builds) for a Xilinx Artix-7 at 50 MHz; engine_axi_cdc also has
-# its 125 MHz packet clock (constraints/engine_cdc.xdc) and gets report_cdc.
-# Writes build/vivado/<Top>/ and prints VIVADO_PASS or VIVADO_FAIL.
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 if ($VhdlFifo -and $Top -ne 'engine_axi_cdc') { throw '-VhdlFifo applies to engine_axi_cdc only' }
